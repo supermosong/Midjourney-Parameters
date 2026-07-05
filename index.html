@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Enhancer</title>
+<link rel="stylesheet" href="css/styles.css">
+<script>
+// Apply saved theme before first paint to avoid flash
+(function(){try{var t=localStorage.getItem('theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+</head>
+<body>
+
+<!-- Settings -->
+<button class="settings-btn" id="settingsBtn" onclick="openSettings()" title="Settings" aria-label="Settings">⚙️</button>
+<div class="settings-overlay" id="settingsOverlay" onclick="closeSettings()"></div>
+<aside class="settings-panel" id="settingsPanel" role="dialog" aria-label="Settings">
+  <div class="settings-head">
+    <h2>⚙️ Settings</h2>
+    <button class="settings-close" onclick="closeSettings()" aria-label="Close">✕</button>
+  </div>
+  <div class="set-row">
+    <div>
+      <div class="set-lbl">Dark theme</div>
+      <div class="set-sub">Switch between light and dark</div>
+    </div>
+    <label class="theme-switch" title="Toggle theme">
+      <input type="checkbox" id="themeToggle" onchange="setTheme(this.checked?'dark':'light')">
+      <span class="theme-track"><span>☀️</span><span>🌙</span></span>
+    </label>
+  </div>
+</aside>
+
+<div class="hdr">
+  <h1>✦ AI Prompt Enhancer</h1>
+  <p>Paste-ready prompts · Full MJ parameter builder · Complete reference</p>
+</div>
+
+<!-- Sticky Copy All -->
+<button class="sticky-all" id="stickyAll" onclick="copyAll('stickyAll')">📋 Copy All Prompts</button>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab on" onclick="switchTab('build',this)">🔨 Build Prompt</button>
+  <button class="tab" onclick="switchTab('ref',this)">📚 Parameter Reference</button>
+</div>
+
+<!-- ══ BUILD TAB ══════════════════════════════════════════════ -->
+<div id="buildPage">
+ <div class="build-grid">
+  <div class="build-main">
+
+  <!-- Mode toggle -->
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="mbtn on" id="modeEnhance" onclick="setMode(true)" style="flex:1;padding:10px;font-size:.82rem">✦ Enhance Prompt</button>
+    <button class="mbtn" id="modeParams" onclick="setMode(false)" style="flex:1;padding:10px;font-size:.82rem">⚡ Params Only</button>
+  </div>
+
+  <div class="card">
+    <div class="lbl" id="inpLbl">📝 Your Prompt(s) — separate multiple prompts with a blank line</div>
+    <textarea id="inp" placeholder="a samurai standing in the rain at night&#10;&#10;a girl reading under cherry blossom tree&#10;&#10;futuristic city at dusk" style="min-height:130px"></textarea>
+    <div class="char" id="cc">0 chars · 0 prompts</div>
+  </div>
+
+  <div class="card" id="styleCard">
+    <div class="lbl">🎨 Style</div>
+    <div class="pills" id="styleGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">📐 Aspect Ratio</div>
+    <div class="ar-row" id="arGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">⚙️ Midjourney Parameters</div>
+
+    <div class="mj-opts show" id="mjOpts">
+      <div class="param-grid" style="margin-bottom:10px">
+        <!-- Version -->
+        <div class="pg">
+          <label>Version</label>
+          <div class="ver-row" id="verGrid">
+            <button class="vbtn" data-ver="--v 6.1">v6.1</button>
+            <button class="vbtn on" data-ver="--v 7">v7</button>
+            <button class="vbtn" data-ver="--niji 7">niji 7</button>
+          </div>
+        </div>
+        <!-- Quality -->
+        <div class="pg">
+          <label>Quality <span class="val" id="qval">1</span></label>
+          <div class="qrow" id="qGrid">
+            <button class="qbtn on" data-q="1">1</button>
+            <button class="qbtn" data-q="2">2 (2×)</button>
+            <button class="qbtn" data-q="4">4 (4×)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="param-grid" style="margin-bottom:10px">
+        <!-- Stylize -->
+        <div class="pg">
+          <label>--stylize <span class="val" id="sval">750</span></label>
+          <div class="rrow"><span>0</span>
+          <input type="range" id="stylize" min="0" max="1000" step="25" value="750">
+          <span>1000</span></div>
+        </div>
+        <!-- Chaos -->
+        <div class="pg">
+          <label>--chaos <span class="val" id="cval">0</span></label>
+          <div class="rrow"><span>0</span>
+          <input type="range" id="chaos" min="0" max="100" step="5" value="0">
+          <span>100</span></div>
+        </div>
+      </div>
+
+      <div class="param-grid" style="margin-bottom:10px">
+        <!-- Weird -->
+        <div class="pg">
+          <label>--weird <span class="val" id="wval">0</span></label>
+          <div class="rrow"><span>0</span>
+          <input type="range" id="weird" min="0" max="3000" step="100" value="0">
+          <span>3000</span></div>
+        </div>
+        <!-- Speed -->
+        <div class="pg">
+          <label>Speed Mode</label>
+          <div class="ver-row" id="speedGrid">
+            <button class="vbtn on" data-sp="">Default</button>
+            <button class="vbtn" data-sp="--fast">Fast</button>
+            <button class="vbtn" data-sp="--relax">Relax</button>
+            <button class="vbtn" data-sp="--turbo">Turbo</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <button class="ebtn" id="ebtn" onclick="enhance()" style="margin-top:4px">✦ Enhance Prompt</button>
+  </div><!-- /build-main -->
+
+  <div class="out" id="out">
+    <div id="outContent"></div>
+  </div>
+ </div><!-- /build-grid -->
+</div>
+
+<!-- ══ REFERENCE TAB ══════════════════════════════════════════ -->
+<div id="refPage" class="ref-page">
+  <div class="ref-hdr">
+    <h2>📚 Midjourney Parameter Reference</h2>
+    <p>Every parameter from the official docs + the Woollyfern guide</p>
+  </div>
+  <div class="cat-row" id="catRow"></div>
+  <div class="param-cards" id="paramCards"></div>
+</div>
+
+<!-- Scripts load in order: data → ui (defines + runs init) → enhance -->
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/enhance.js"></script>
+</body>
+</html>
